@@ -1,0 +1,92 @@
+{% extends "shop/base.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="container my-5">
+
+    <h1 class="mb-4">Latest Products</h1>
+
+    <!-- FILTERS -->
+    <form method="get" class="row g-3 mb-4">
+
+        <!-- Search -->
+        <div class="col-md-4">
+            <input type="text" name="q" value="{{ search_query }}" class="form-control"
+                   placeholder="Search products...">
+        </div>
+
+        <!-- Category Dropdown -->
+        <div class="col-md-4">
+            <select name="category" class="form-select">
+                <option value="None" {% if selected_category == "None" or not selected_category %}selected{% endif %}>
+                    All Categories
+                </option>
+
+                {% for cat in categories %}
+                <option value="{{ cat.id }}"
+                    {% if selected_category == cat.id|stringformat:"s" %}selected{% endif %}>
+                    {{ cat.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Sorting -->
+        <div class="col-md-3">
+            <select name="sort" class="form-select">
+                <option value="newest" {% if sort_by == "newest" %}selected{% endif %}>Newest First</option>
+                <option value="oldest" {% if sort_by == "oldest" %}selected{% endif %}>Oldest First</option>
+                <option value="low" {% if sort_by == "low" %}selected{% endif %}>Price: Low to High</option>
+                <option value="high" {% if sort_by == "high" %}selected{% endif %}>Price: High to Low</option>
+            </select>
+        </div>
+
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-primary w-100">Go</button>
+        </div>
+    </form>
+
+    <!-- PRODUCT GRID -->
+    {% if products %}
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+
+        {% for product in products %}
+        <div class="col">
+            <div class="card h-100">
+
+                {% if product.image %}
+                <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                {% else %}
+                <img src="{% static 'img/no_image.png' %}" class="card-img-top" alt="no image">
+                {% endif %}
+
+                <div class="card-body">
+                    <h5 class="card-title">{{ product.name }}</h5>
+                    <p class="text-muted">${{ product.price }}</p>
+                </div>
+
+                <div class="card-footer bg-white border-0">
+                    <a href="{% url 'product_detail' product.id %}" class="btn btn-outline-dark w-100">
+                        View Details
+                    </a>
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <!-- Pagination -->
+    <div class="mt-4">
+        {% include "shop/pagination.html" %}
+    </div>
+
+    {% else %}
+    <p>No products found.</p>
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,3 @@
+body { background-color: #5db980; }
+.card { transition: transform .15s; }
+.card:hover { transform: translateY(-5px); }

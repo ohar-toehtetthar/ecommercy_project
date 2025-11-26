@@ -1,0 +1,52 @@
+{% extends 'shop/base.html' %}
+{% block title %}Cart{% endblock %}
+{% block content %}
+<h3>Your Cart</h3>
+
+<form method="post">
+    {% csrf_token %}
+    <table class="table table-bordered">
+        <thead>
+        <tr>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Subtotal</th>
+            <th>Remove</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        {% for item in cart.items.all %}
+        <tr>
+            <td>{{ item.product.name }}</td>
+            <td>${{ item.product.price }}</td>
+
+            <td>
+                <input type="number"
+                       name="quantity_{{ item.id }}"
+                       value="{{ item.quantity }}"
+                       min="1"
+                       class="form-control"
+                       style="width:100px;">
+            </td>
+
+            <td>${{ item.subtotal }}</td>
+
+            <!--  🔥 Remove Button -->
+            <td>
+                <a href="{% url 'remove_from_cart' item.id %}"
+                   class="btn btn-danger btn-sm">X</a>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <button type="submit" class="btn btn-warning mb-2">Update Cart</button>
+</form>
+
+<p><strong>Total: ${{ cart.total }}</strong></p>
+
+<a href="{% url 'checkout' %}" class="btn btn-primary">Proceed to Checkout</a>
+{% endblock %}
